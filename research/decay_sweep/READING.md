@@ -26,7 +26,7 @@ inside the 10 per cent model confidence set on all 15. λ=0.980 — the RiskMetr
 The one arm that would have cleared the three prior studies' adoption bar is **λ=0.93**, one grid
 step faster: better tracking RMSE on 8 of 8 one-times vehicles and 7 of 7 three-times vehicles
 (median −0.126 and −0.365 percentage points, bootstrap intervals excluding zero), median paired
-Sharpe +0.001 and −0.015, turnover 1.21× and 1.11×. It is also the QLIKE argmin for 9 of the 15.
+Sharpe +0.001 and −0.015, turnover 1.21× and 1.11×. It is also the QLIKE argmin for 8 of the 15.
 But its forecast-loss edge is insignificant on every vehicle where it wins, and it loses
 *significantly* on all four bond and gold vehicles. One grid step, bought at a fifth more trading,
 for an edge the data cannot distinguish from zero on the vehicles it helps: that is not a case for
@@ -82,8 +82,8 @@ adoption bar; exactly one did.
 
 ## Boundaries, and what this study does not establish
 
-- **Two corner solutions.** The MSE-optimal λ is at the grid's lower edge (0.85) on 12 of 15
-  vehicles, and the unconstrained tracking optimum is at that edge on 13 of 15. Both are *bounded*
+- **Two corner solutions.** The MSE-optimal λ is at the grid's lower edge (0.85) on 9 of 15
+  vehicles, and below 0.91 on 13 of 15, and the unconstrained tracking optimum is at that edge on 13 of 15. Both are *bounded*
   by this study, not located. The MSE corner is the known extreme-observation sensitivity that
   makes QLIKE the right ranking loss for variance forecasts in the first place; it is reported and
   not interpreted as an optimum. Locating either would need a grid extended below 0.85, which is a
