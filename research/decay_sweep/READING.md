@@ -117,9 +117,11 @@ weight-matched constant-scale control arm, and the frozen pre-registration does 
 because I froze it without reading the project's own `CLAUDE.md` first. The control was added and
 run *after* the first run, which is not outcome-blind, and it is recorded here as a deviation
 rather than quietly folded in. It changes nothing: a control arm cannot win, and this study adopts
-nothing. It also passes decisively — at the same mean weight, a flat position has three to four
-times the tracking RMSE of the sized one (0.0678 against 0.0157 on SPY) and a lower Sharpe on 11 of
-15 vehicles — so the loop is doing work that a constant exposure does not.
+nothing. What it shows is split. On the measurement criterion the loop earns its keep without
+exception: at the same mean weight a flat position has three to four times the tracking RMSE of
+the sized one (0.0678 against 0.0157 on SPY), worse on 15 of 15 vehicles. On the outcome criteria
+it is closer to a wash — the control has a lower Sharpe on 10 of 15 and a lower Martin on 8 of 15,
+which is the honest count and not a decisive one.
 
 ## Disposition
 
