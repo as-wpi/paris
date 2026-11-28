@@ -1,0 +1,66 @@
+decay_sweep: 16 arms, prereg FROZEN 2026-11-28 before...
+  known answer lam0=0.9: median recovered 0.9 (one grid step 0.0200) PASS
+  known answer lam0=0.94: median recovered 0.94 (one grid step 0.0100) PASS
+  known answer lam0=0.98: median recovered 0.98 (one grid step 0.0050) PASS
+verification: PASS
+  loss SPY: done
+  loss QQQ: done
+  loss XLK: done
+  loss IWM: done
+  loss EFA: done
+  loss EEM: done
+  loss TLT: done
+  loss GLD: done
+  loss UPRO: done
+  loss TQQQ: done
+  loss TECL: done
+  loss TNA: done
+  loss EDC: done
+  loss TMF: done
+  loss UGL: done
+wrote loss_metrics.csv (720 rows), mcs_sets.csv, era_optima_loss.csv
+  P1_1x SPY: 1999-01-27 .. 2026-11-27
+  P1_1x QQQ: 2005-03-16 .. 2026-11-27
+  P1_1x XLK: 2004-12-30 .. 2026-11-27
+  P1_1x IWM: 2006-06-06 .. 2026-11-27
+  P1_1x EFA: 2007-08-28 .. 2026-11-27
+  P1_1x EEM: 2009-04-17 .. 2026-11-27
+  P1_1x TLT: 2008-08-01 .. 2026-11-27
+  P1_1x GLD: 2010-11-22 .. 2026-11-27
+  P2_3x UPRO: 2009-09-22 .. 2026-11-27
+  P2_3x TQQQ: 2010-05-11 .. 2026-11-27
+  P2_3x TECL: 2009-03-18 .. 2026-11-27
+  P2_3x TNA: 2009-02-04 .. 2026-11-27
+  P2_3x EDC: 2009-04-17 .. 2026-11-27
+  P2_3x TMF: 2009-07-14 .. 2026-11-27
+  P2_3x UGL: 2010-11-22 .. 2026-11-27
+Traceback (most recent call last):
+  File "/Users/anilsuri/.venvs/rtl-workspace/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3641, in get_loc
+    return self._engine.get_loc(casted_key)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 168, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 197, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7668, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7676, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'E0 EWMA c2c'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py", line 292, in <module>
+    main()
+    ~~~~^^
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py", line 288, in main
+    stage_sizing(a.calibration)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py", line 261, in stage_sizing
+    med, lo, hi, wins, n = SE.paired(sub, est, "TrackRMSE63", rng, "none")
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/sizing_estimator.py", line 160, in paired
+    d = (sub[est] - sub["E0 EWMA c2c"]).dropna()
+                    ~~~^^^^^^^^^^^^^^^
+  File "/Users/anilsuri/.venvs/rtl-workspace/lib/python3.13/site-packages/pandas/core/frame.py", line 4378, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "/Users/anilsuri/.venvs/rtl-workspace/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3648, in get_loc
+    raise KeyError(key) from err
+KeyError: 'E0 EWMA c2c'

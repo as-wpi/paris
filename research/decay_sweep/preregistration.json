@@ -1,0 +1,199 @@
+{
+  "title": "The decay factor itself: an EWMA lambda sweep inside the vol-target loop and under a consistent forecast loss",
+  "status": "FROZEN 2026-11-28 before any run, after Anil's gate. Registered as a DIAGNOSTIC study, not as the policy's amendment case: the EWMA lambda = 0.94 row of templates/volatility-estimator-policy.md stands whatever this sweep finds, and any change to it needs its own new pre-registered case, which this is explicitly not.",
+  "rationale": "The standing policy (templates/volatility-estimator-policy.md) uses EWMA lambda = 0.94 for every sizing and control-loop input, and has defended it in three head-to-heads: against the house PIT EGARCH (2026-08-31), against three range-based estimators (2026-09-03) and against an EWMA-weighted Yang-Zhang (E4, same date). All three varied the estimator FAMILY and held lambda at 0.94 throughout, so the decay factor has never itself been tested in this workspace. Its provenance, read in the source for the volatility-forecasting Domain Map on 2026-11-28, is an RMSE-weighted average across 480+ series in the RiskMetrics Technical Document (J.P. Morgan and Reuters, 1996, sec. 5.3.2), fitted to the squared NEXT-DAY return; that document's own equity-index optima run 0.955 (Japan) to 0.985 (Denmark, France) with the United States at 0.980 \u2014 every equity entry ABOVE 0.94 \u2014 and its footnote 11 on p. 98 says the single cross-asset figure may not be optimal for an individual series. The Domain Map found no study that re-tests the value under a consistent loss on modern data. This is that test.",
+  "arms": {
+    "L0.85": {
+      "lambda": 0.85,
+      "half_life_days": 4.3,
+      "role": "sweep"
+    },
+    "L0.88": {
+      "lambda": 0.88,
+      "half_life_days": 5.4,
+      "role": "sweep"
+    },
+    "L0.9": {
+      "lambda": 0.9,
+      "half_life_days": 6.6,
+      "role": "sweep"
+    },
+    "L0.92": {
+      "lambda": 0.92,
+      "half_life_days": 8.3,
+      "role": "sweep"
+    },
+    "L0.93": {
+      "lambda": 0.93,
+      "half_life_days": 9.6,
+      "role": "sweep"
+    },
+    "L0.94": {
+      "lambda": 0.94,
+      "half_life_days": 11.2,
+      "role": "incumbent"
+    },
+    "L0.95": {
+      "lambda": 0.95,
+      "half_life_days": 13.5,
+      "role": "sweep"
+    },
+    "L0.955": {
+      "lambda": 0.955,
+      "half_life_days": 15.1,
+      "role": "sweep"
+    },
+    "L0.96": {
+      "lambda": 0.96,
+      "half_life_days": 17.0,
+      "role": "sweep"
+    },
+    "L0.965": {
+      "lambda": 0.965,
+      "half_life_days": 19.5,
+      "role": "sweep"
+    },
+    "L0.97": {
+      "lambda": 0.97,
+      "half_life_days": 22.8,
+      "role": "sweep"
+    },
+    "L0.975": {
+      "lambda": 0.975,
+      "half_life_days": 27.4,
+      "role": "sweep"
+    },
+    "L0.98": {
+      "lambda": 0.98,
+      "half_life_days": 34.3,
+      "role": "RiskMetrics US equity optimum"
+    },
+    "L0.985": {
+      "lambda": 0.985,
+      "half_life_days": 45.9,
+      "role": "sweep"
+    },
+    "L0.99": {
+      "lambda": 0.99,
+      "half_life_days": 69.0,
+      "role": "sweep"
+    },
+    "L0.999": {
+      "lambda": 0.999,
+      "half_life_days": 692.8,
+      "role": "sanity arm, expected clearly worse on tracking"
+    }
+  },
+  "initialisation": {
+    "registered": "v0 = mean of the first 60 squared daily log returns, then v_t = lambda*v_{t-1} + (1-lambda)*r_t^2; the first 60 values are discarded so the first usable sigma is at t = 61, which is the policy's 60-bar warm-up",
+    "why": "the incumbent implementation uses pandas ewm(adjust=False), which seeds the recursion at r_1^2; that initial condition decays as lambda^t and so persists about 460 days at lambda = 0.99 but about 70 at lambda = 0.94, which would hand the sweep a bias that grows with the very parameter under test",
+    "comparability_arm": "L0.94-asis repeats the incumbent exactly as sizing_estimator.py computes it, so the difference between it and L0.94 measures what the initialisation convention is worth and keeps this study comparable with the three before it",
+    "robustness": "the whole sweep is repeated discarding the first 252 values instead of 60"
+  },
+  "panels": {
+    "P1_1x": {
+      "universe": [
+        "SPY",
+        "QQQ",
+        "XLK",
+        "IWM",
+        "EFA",
+        "EEM",
+        "TLT",
+        "GLD"
+      ],
+      "sigma_target": 0.1,
+      "band": [
+        0.085,
+        0.115
+      ],
+      "cap": 1.0,
+      "gate": [
+        "none",
+        "trend lambda5 on own returns"
+      ]
+    },
+    "P2_3x": {
+      "pairs": {
+        "SPY": "UPRO",
+        "QQQ": "TQQQ",
+        "XLK": "TECL",
+        "IWM": "TNA",
+        "EEM": "EDC",
+        "TLT": "TMF",
+        "GLD": "UGL"
+      },
+      "sigma_target": 0.3,
+      "band": [
+        0.25,
+        0.35
+      ],
+      "cap": 1.0,
+      "gate": [
+        "none",
+        "trend lambda5 on the 1x"
+      ],
+      "construction": "letf_voltarget_trend.py sec. 14.1: estimator on the leveraged fund's own OHLC; rebalance on gate flip or band exit"
+    },
+    "identical_to": "research/sizing_estimator/preregistration.json, deliberately, so this is the fourth comparable head-to-head rather than a new format"
+  },
+  "sample": {
+    "start": "each vehicle's own inception as FMP serves it",
+    "end": "2026-11-27",
+    "refreshed": "2026-11-28 from FMP premium, dividend-adjusted daily OHLC, key sent as a header",
+    "risk_free": "frozen_rule_benchmark.load_rf() reused unchanged: Fama-French daily RF through 2026-06-30, where that file ends, then the FMP 3-month Treasury rate lagged one day for 2026-07-01 to 2026-11-27, with the loop's own reindex-and-forward-fill covering that series' gaps (61 quotes over about 105 sessions). A robustness run truncates the sample at 2026-06-30 so the cash leg has a single source."
+  },
+  "execution": "sigma and gate known at close T-1; t+0 fills; 5+3 bp one-way on units traded; cash earns the risk-free rate",
+  "metrics_primary": {
+    "tracking": "RMSE of the rolling-63-day realised volatility of the UNGATED sized strategy around sigma_target, and |full-sample realised vol - target|. This is the registered primary criterion of the three prior head-to-heads and is kept so the four are comparable",
+    "outcome": "Sharpe and Martin of the gated strategy, paired against the incumbent with a 1,000-draw bootstrap CI on the median difference"
+  },
+  "metrics_secondary_forecast_loss": {
+    "question": "which lambda forecasts best under a consistent loss on modern data \u2014 the question the 1996 derivation answered for 1996 data under squared-error loss alone",
+    "proxy": "the squared daily log return for h = 1, and the sum of h squared daily log returns for h = 5 and h = 21; noisy but conditionally unbiased, which is the condition MSE and QLIKE need to rank robustly (Patton, 2011)",
+    "forecast": "h * v_t, the RiskMetrics scaling, with v_t known at close T-1",
+    "losses": {
+      "MSE": "(proxy - forecast)^2",
+      "QLIKE": "ln(f) + proxy/f, which is Patton's QLIKE up to a term that depends only on the proxy. That term is identical across arms, so it cancels from every loss DIFFERENTIAL, which is what the tests use, and this form stays finite on a day whose return is exactly zero where the centred form diverges. The centred form proxy/f - ln(proxy/f) - 1 is reported as a level only, with the count of zero-return days it drops"
+    },
+    "tests": {
+      "DM": "Diebold-Mariano against lambda = 0.94: the loss differential regressed on a constant with Newey-West HAC errors, lags = max(h - 1, ceil(4 (T/100)^(2/9)))",
+      "MCS": "arch.bootstrap.MCS at 10 per cent over all arms, stationary bootstrap, block 10, 1,000 replications, per vehicle, under QLIKE; the surviving set is reported rather than a single winner"
+    },
+    "eras": "the loss-optimal and tracking-optimal lambda are reported for 2007-07 to 2009-12, 2010 to 2019, 2020 to 2021 and 2022 to 2026-11, per vehicle"
+  },
+  "verification": {
+    "known_answer": "simulate 20 paths of 5,000 days from an EWMA/IGARCH process with a KNOWN lambda0 in {0.90, 0.94, 0.98} (v_t = lambda0 v_{t-1} + (1-lambda0) r_{t-1}^2, r_t = sqrt(v_t) z_t, z standard normal) and require the QLIKE-minimising arm to recover lambda0 within one grid step on the median path. If it does not, the loss machinery is wrong and no result from it is reported",
+    "analytic": [
+      "the EWMA weights (1-lambda) lambda^d sum to 1 - lambda^t, checked at t = 20 and t = 1000",
+      "the half-life ln(0.5)/ln(lambda) printed beside each arm, checked against 11.2 days at 0.94 and 34.3 at 0.98",
+      "the 20-day cumulative weight at lambda = 0.94 equals 1 - 0.94^20 = 70.8 per cent"
+    ],
+    "negative_control": "the lambda = 0.999 arm must be clearly worse on tracking RMSE than the incumbent on both panels; if it is not, the tracking metric is not measuring responsiveness and the primary criterion is void"
+  },
+  "decision_rule": {
+    "REPORT": "the tracking-optimal and loss-optimal lambda per vehicle, per panel and per era, with the Diebold-Mariano test against 0.94 and the 10 per cent model confidence set over the grid; plus, for comparability with the three prior head-to-heads, whether any arm WOULD have cleared their ADOPT bar: tracking RMSE better in at least 6 of 8 P1 vehicles and 5 of 7 P2 vehicles, median paired Sharpe difference at least -0.02, turnover no more than 1.25x",
+    "NO_ADOPTION": "nothing in this study amends the policy; that is Anil's decision on a separate case",
+    "HEADLINE_IF_SPLIT": "if the tracking-optimal lambda and the loss-optimal lambda differ by more than one grid step, that disagreement is the finding, and the reading is that the 1996 derivation answered a measurement question while the policy row answers a control question"
+  },
+  "registered_expectations": {
+    "loss_optimum": "above 0.94, most likely 0.97 to 0.98, following the RiskMetrics equity table and the persistence of daily equity variance \u2014 about 70 per cent confident",
+    "tracking_optimum": "below the loss optimum, because a control loop's error is dominated by how fast the estimate follows a regime change rather than by average accuracy; 0.94 may well be at or near it",
+    "why_stated": "so the result can disappoint the hypothesis rather than be read back into it",
+    "would_clear_bar_probability": "about 1 in 4 that any arm would have cleared the prior studies' ADOPT bar on tracking"
+  },
+  "outputs": [
+    "all_metrics.csv",
+    "loss_metrics.csv",
+    "mcs_sets.csv",
+    "era_optima.csv",
+    "verdict.json",
+    "RESULTS.md",
+    "READING.md written after the run with the rules frozen before",
+    "run.log"
+  ],
+  "policy_status": {
+    "decided_by": "Anil, 2026-11-28, asked before the protocol was frozen and before any run",
+    "effect": "no arm can amend the policy from this study. The ADOPT bar of the three prior head-to-heads is still computed and reported, as 'would have cleared the bar' or not, because it is the only figure that makes this study comparable with them \u2014 but clearing it changes nothing here."
+  }
+}

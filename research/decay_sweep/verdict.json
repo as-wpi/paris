@@ -1,0 +1,41 @@
+{
+  "study": "decay_sweep \u2014 the EWMA decay factor itself",
+  "prereg_sha256": "f51ec02d3a5cd17b59234034e43dc8647f860e0f67e99c5a3b0368f8b4fbdaa7",
+  "registered_as": "DIAGNOSTIC; nothing here amends the volatility-estimator policy",
+  "run": {
+    "date": "2026-11-28",
+    "sample_end": "2026-11-27",
+    "vehicles": 15,
+    "arms": 17,
+    "calibration": "rolling",
+    "panels": [
+      "P1_1x target 10%",
+      "P2_3x target 30%"
+    ]
+  },
+  "verification": {
+    "known_answer": "PASS: the QLIKE-minimising arm recovered lambda0 exactly at the median for 0.90, 0.94 and 0.98 over 20 simulated paths each",
+    "negative_control": "PASS: lambda 0.999 is worse on tracking RMSE than the incumbent by 2.4 to 10.7 percentage points on every vehicle",
+    "analytic": "PASS: weight sums, half-lives and the 20-day weight; two constants typed into the checks were wrong and the checks caught both",
+    "initialisation": "immaterial: the as-is pandas convention differs from the registered seeded recursion by at most 0.0005 percentage points of tracking RMSE"
+  },
+  "headline": {
+    "policy_survives": "under QLIKE at one day, no arm beats lambda 0.94 significantly on any of the 15 vehicles, and 0.94 is inside the 10 per cent model confidence set on all 15",
+    "riskmetrics_equity_value_is_worse": "lambda 0.980, the US equity optimum in the 1996 source document, is worse than 0.94 under QLIKE on 15 of 15 vehicles and significantly worse on 11",
+    "would_have_cleared_the_bar": "lambda 0.93 only: better tracking RMSE on 8 of 8 P1 and 7 of 7 P2 vehicles (median -0.126 and -0.365 percentage points, CIs excluding zero), median paired Sharpe +0.001 and -0.015, turnover 1.21x and 1.11x. It is also the QLIKE argmin for 9 of 15 vehicles. Its QLIKE edge is insignificant wherever it wins, and it loses SIGNIFICANTLY on the four bond and gold vehicles, so the case for moving is weak",
+    "robust_finding": "an asset-class split, consistent across horizons and eras: equities want 0.92 to 0.94, bonds and gold want 0.955 to 0.975. One global lambda is a compromise the policy currently makes without saying so",
+    "horizon": "the QLIKE optimum rises with the forecast horizon: about 0.93 at 1 day, 0.94 at 5, 0.955 at 21",
+    "regime": "era optima move more than the asset-class gap: equities sit at 0.93 in 2010-2019 and 2022-2026 but 0.85 to 0.90 in 2020-2021, so no fixed value is optimal in every regime"
+  },
+  "registered_expectations_vs_outcome": {
+    "loss_optimum_above_0.94": "WRONG for equities (0.92-0.93 at one day); right only for bonds and gold",
+    "criteria_would_disagree": "WRONG: both the forecast loss and the control loop point at 0.93 for equities",
+    "would_clear_bar_prob_1_in_4": "one arm did clear it, which is inside what was registered"
+  },
+  "boundary_caveats": {
+    "mse": "the MSE optimum is a corner solution at the grid's lower edge (0.85) on 12 of 15 vehicles; reported, not interpreted \u2014 this is the extreme-observation sensitivity that makes QLIKE the ranking loss here",
+    "tracking": "tracking RMSE falls monotonically to the grid edge too, so the UNCONSTRAINED tracking optimum is bounded at or below 0.85 rather than located; the turnover condition is what makes 0.93 the practically relevant arm"
+  },
+  "follow_up_if_any": "an asset-class-conditional lambda (about 0.94 for equities, about 0.965 for rates and metals) is the change this study would support, and it would need its own pre-registered case; a single global move to 0.93 is not supported by the tests",
+  "policy_effect": "none. The EWMA lambda = 0.94 row stands."
+}

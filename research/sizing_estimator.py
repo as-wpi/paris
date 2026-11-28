@@ -155,9 +155,12 @@ def panel(name: str, items: list[tuple[str, str]], target: float, band: tuple[fl
     return pd.DataFrame(rows)
 
 
-def paired(df: pd.DataFrame, est: str, col: str, rng, gate: str) -> tuple[float, float, float, int, int]:
+def paired(df: pd.DataFrame, est: str, col: str, rng, gate: str,
+           base: str = "E0 EWMA c2c") -> tuple[float, float, float, int, int]:
+    """`base` added 2026-11-28 for research/decay_sweep.py, whose incumbent arm is named
+    differently; the default leaves this study's own numbers untouched."""
     sub = df[df.gate == gate].pivot(index="vehicle", columns="estimator", values=col)
-    d = (sub[est] - sub["E0 EWMA c2c"]).dropna()
+    d = (sub[est] - sub[base]).dropna()
     boot = [np.median(rng.choice(d.values, len(d))) for _ in range(1000)]
     return float(d.median()), float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5)), int((d < 0).sum()), len(d)
 

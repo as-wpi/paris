@@ -1,0 +1,60 @@
+decay_sweep: 16 arms, prereg FROZEN 2026-11-28 before...
+  P1_1x SPY: 1999-01-27 .. 2026-11-27
+  P1_1x QQQ: 2005-03-16 .. 2026-11-27
+  P1_1x XLK: 2004-12-30 .. 2026-11-27
+  P1_1x IWM: 2006-06-06 .. 2026-11-27
+  P1_1x EFA: 2007-08-28 .. 2026-11-27
+  P1_1x EEM: 2009-04-17 .. 2026-11-27
+  P1_1x TLT: 2008-08-01 .. 2026-11-27
+  P1_1x GLD: 2010-11-22 .. 2026-11-27
+  P2_3x UPRO: 2009-09-22 .. 2026-11-27
+  P2_3x TQQQ: 2010-05-11 .. 2026-11-27
+  P2_3x TECL: 2009-03-18 .. 2026-11-27
+  P2_3x TNA: 2009-02-04 .. 2026-11-27
+  P2_3x EDC: 2009-04-17 .. 2026-11-27
+  P2_3x TMF: 2009-07-14 .. 2026-11-27
+  P2_3x UGL: 2010-11-22 .. 2026-11-27
+  P1_1x SPY: 1999-01-27 .. 2026-11-27
+  P1_1x QQQ: 2005-03-16 .. 2026-11-27
+  P1_1x XLK: 2004-12-30 .. 2026-11-27
+  P1_1x IWM: 2006-06-06 .. 2026-11-27
+  P1_1x EFA: 2007-08-28 .. 2026-11-27
+  P1_1x EEM: 2009-04-17 .. 2026-11-27
+  P1_1x TLT: 2008-08-01 .. 2026-11-27
+  P1_1x GLD: 2010-11-22 .. 2026-11-27
+  P2_3x UPRO: 2009-09-22 .. 2026-11-27
+  P2_3x TQQQ: 2010-05-11 .. 2026-11-27
+  P2_3x TECL: 2009-03-18 .. 2026-11-27
+  P2_3x TNA: 2009-02-04 .. 2026-11-27
+  P2_3x EDC: 2009-04-17 .. 2026-11-27
+  P2_3x TMF: 2009-07-14 .. 2026-11-27
+  P2_3x UGL: 2010-11-22 .. 2026-11-27
+wrote sizing_paired.csv (32 rows) from all_metrics.csv (540 rows)
+Traceback (most recent call last):
+  File "/Users/anilsuri/.venvs/rtl-workspace/lib/python3.13/site-packages/pandas/compat/_optional.py", line 158, in import_optional_dependency
+    module = importlib.import_module(name)
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'tabulate'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py", line 395, in <module>
+    main()
+    ~~~~^^
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py", line 391, in main
+    stage_results()
+    ~~~~~~~~~~~~~^^
+  File "/Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py", line 330, in stage_results
+    L += [best.to_markdown(), ""]
+          ~~~~~~~~~~~~~~~~^^
+  File "/Users/anilsuri/.venvs/rtl-workspace/lib/python3.13/site-packages/pandas/core/frame.py", line 2983, in to_markdown
+    tabulate = import_optional_dependency("tabulate")
+  File "/Users/anilsuri/.venvs/rtl-workspace/lib/python3.13/site-packages/pandas/compat/_optional.py", line 161, in import_optional_dependency
+    raise ImportError(msg) from err
+ImportError: `Import tabulate` failed.  Use pip or conda to install the tabulate package.
