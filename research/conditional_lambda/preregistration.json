@@ -1,0 +1,81 @@
+{
+  "title": "Conditioning the decay factor on asset class: a walk-forward test against the flat EWMA lambda = 0.94",
+  "status": "FROZEN 2026-11-28 before any run. Registered as a DIAGNOSTIC study, like the decay sweep it follows: the EWMA lambda = 0.94 row of templates/volatility-estimator-policy.md stands whatever this finds. Anil's standing rule (asked and answered 2026-11-28 on the parent study) is that a study which could change a policy is diagnostic by default and an amendment is its own case. Because the decision rule is part of what is frozen, this cannot be converted into an amendment case after the result is seen; promoting it would need a new freeze and a new run.",
+  "question": "The decay sweep (research/decay_sweep/) found a split that held across horizons and eras: the QLIKE-optimal lambda is 0.92-0.94 on every equity vehicle and 0.955-0.975 on the two Treasury and two gold vehicles. Does a decay factor that is CONDITIONED on asset class beat the single flat 0.94 out of sample, under the same criteria, by enough to matter?",
+  "why_this_is_not_already_answered": "The sweep's split was read off per-vehicle optima computed on the whole sample. A map built from those optima and scored on the same data must win; that is selection, not forecasting. The open question is what a class-conditional rule is worth when the class value has to be CHOSEN from history and applied forward, and in particular whether any gain comes from CONDITIONING on class or merely from RE-ESTIMATING lambda at all — which is why the global walk-forward arm A4 exists and is the control that carries this study.",
+  "classes": {
+    "assignment": {
+      "equity": ["SPY", "QQQ", "XLK", "IWM", "EFA", "EEM", "XLU", "XLE", "XLF", "UPRO", "TQQQ", "TECL", "TNA", "EDC"],
+      "rates": ["TLT", "TMF", "IEF", "SHY", "AGG", "TIP"],
+      "credit": ["LQD", "HYG"],
+      "commodities": ["GLD", "UGL", "SLV", "DBC", "USO"]
+    },
+    "rule": "declared before the run and not revised after it. A leveraged fund takes its underlying's class. AGG and TIP are Treasury-dominated products and sit in rates; LQD and HYG are corporate credit and form their own class rather than being folded into rates.",
+    "note": "that a new vehicle needs this judgment at all is one of the conditional policy's costs, and is not measurable by any arm here"
+  },
+  "arms": {
+    "A0": {"label": "flat 0.94", "rule": "the incumbent: one lambda, every vehicle, every year", "role": "reference"},
+    "A1": {"label": "class map, in-sample", "rule": "per class, the grid lambda minimising the pooled full-sample QLIKE differential against 0.94 at h = 1, computed by the script and not chosen by hand", "role": "UPPER BOUND on what conditioning can buy, reported as such and never as an achievable result"},
+    "A2": {"label": "class map, walk-forward", "rule": "at each 31 December, for each class, the grid lambda minimising the pooled QLIKE differential against 0.94 at h = 1 over all history to that date across that class's vehicles; applied to the next calendar year", "role": "the candidate"},
+    "A2loo": {"label": "class map, walk-forward, leave-one-out", "rule": "as A2 but the pool excludes the vehicle being sized, so a vehicle's own history never chooses its own lambda", "role": "robustness on A2; with only two Treasury and two gold vehicles in the loop panels, leaving one out leaves close to one underlying, which is the point of measuring it"},
+    "A3": {"label": "per-vehicle, walk-forward", "rule": "as A2 but the pool is the single vehicle", "role": "tests whether class pooling helps or whether one may as well fit each vehicle"},
+    "A4": {"label": "global, walk-forward", "rule": "as A2 but ONE lambda for every vehicle, re-chosen each year from the pool of all vehicles", "role": "THE CONTROL. Isolates conditioning from adaptation: an A2 gain over A0 that A4 also shows is not a gain from knowing the asset class"},
+    "A6": {"label": "RiskMetrics 1996 equity optimum", "rule": "lambda = 0.980 on the equity class, 0.94 elsewhere", "role": "the provenance arm: the 1996 document's own United States equity figure, read in the source for the volatility-forecasting Domain Map, applied where it was fitted. No bond or commodity figure from that table is used, because none was read in the source."}
+  },
+  "selection_rule": {
+    "statistic": "the mean QLIKE differential against lambda = 0.94 at h = 1, averaged over the vehicles in the pool",
+    "why_a_differential_and_why_it_pools": "QLIKE(c*proxy, c*f) = ln c + QLIKE(proxy, f), so a change of scale adds a term identical for every arm and cancels from every differential. The differential is therefore scale-free and a 3x fund does not dominate the pool, which the raw loss level would. Checked numerically in the verification stage.",
+    "timing": "the lambda applied during calendar year Y is chosen from data through 31 December Y-1 only",
+    "learnability_default": "a vehicle uses lambda = 0.94 until it has 500 usable observations; the walk-forward begins at the first 1 January after that. This is also the honest operational rule: a new fund has no history to fit.",
+    "time_varying_recursion": "v_t = lambda_{y(t)} * v_{t-1} + (1 - lambda_{y(t)}) * r_t^2, the variance carried across the year boundary rather than restarted — the policy one would actually run. Verified to reproduce the constant-lambda path exactly when the schedule is constant.",
+    "initialisation": "v0 = mean of the first 60 squared daily log returns, as registered in the parent sweep, so the initial condition does not decay at a rate set by the parameter under test"
+  },
+  "panels": {
+    "P1_1x": {"universe": ["SPY", "QQQ", "XLK", "IWM", "EFA", "EEM", "TLT", "GLD"], "sigma_target": 0.1, "band": [0.085, 0.115], "cap": 1.0, "gate": ["none", "trend lambda5 on own returns"]},
+    "P2_3x": {"pairs": {"SPY": "UPRO", "QQQ": "TQQQ", "XLK": "TECL", "IWM": "TNA", "EEM": "EDC", "TLT": "TMF", "GLD": "UGL"}, "sigma_target": 0.3, "band": [0.25, 0.35], "cap": 1.0, "gate": ["none", "trend lambda5 on the 1x"]},
+    "P3_breadth": {"universe": ["IEF", "SHY", "AGG", "TIP", "LQD", "HYG", "SLV", "DBC", "USO", "XLU", "XLE", "XLF"], "forecast_loss_only": true, "why": "the sweep's class claim rests on ONE Treasury exposure and ONE gold exposure, since TMF is 3x TLT and UGL is 2x gold. Twelve further vehicles are added for the FORECAST test, where the class claim lives, so that rates and commodities are no longer single underlyings. They are deliberately NOT added to the vol-target loop, which stays byte-identical to the three prior head-to-heads so the control criterion remains comparable."},
+    "identical_to": "P1 and P2 are research/sizing_estimator/preregistration.json and research/decay_sweep/preregistration.json unchanged"
+  },
+  "sample": {"start": "each vehicle's own inception as FMP serves it", "end": "2026-11-27", "refreshed": "2026-11-28 from FMP premium, dividend-adjusted daily OHLC, key sent as a header", "risk_free": "frozen_rule_benchmark.load_rf() reused unchanged"},
+  "execution": "sigma and gate known at close T-1; t+0 fills; 5+3 bp one-way on units traded; cash earns the risk-free rate",
+  "evaluation": {
+    "window": "every arm is scored on the SAME per-vehicle out-of-sample window: from the first 1 January on which the walk-forward arms are live for that vehicle, to 2026-11-27. A0, A1 and A6 are scored on that window too, although they need no training, so no arm gets a sample another cannot have.",
+    "primary_forecast": "mean out-of-sample QLIKE at h = 1 per vehicle, with Diebold-Mariano against A0 (loss differential on a constant, Newey-West, lags = max(h-1, ceil(4 (T/100)^(2/9)))); h = 5 and h = 21 reported",
+    "primary_control": "RMSE of the rolling-63-day realised volatility of the ungated sized strategy around sigma_target, paired against A0 with a 1,000-draw bootstrap on the median difference — the registered primary criterion of the three prior head-to-heads",
+    "mcs": "arch.bootstrap.MCS at 10 per cent over all arms, stationary bootstrap, block 10, 1,000 replications, per vehicle, under QLIKE",
+    "outcome": "Sharpe and Martin of the gated strategy, paired; turnover ratio",
+    "prior_bar": "whether any arm WOULD have cleared the three prior head-to-heads' ADOPT bar — tracking RMSE better in at least 6 of 8 P1 vehicles and 5 of 7 P2, median paired Sharpe difference at least -0.02, turnover no more than 1.25x — reported for comparability only, since nothing here adopts anything"
+  },
+  "verification": {
+    "analytic": [
+      "the time-varying recursion with a constant schedule reproduces the constant-lambda path to within 1e-12",
+      "QLIKE differentials are invariant to a scale change of proxy and forecast (the pooling rule's premise), checked at c = 9 and c = 1/4",
+      "the half-life ln(0.5)/ln(lambda) printed beside each class value"
+    ],
+    "positive_control": "simulate two groups from IGARCH processes with KNOWN and different decay factors — 6 series at lambda0 = 0.90 and 2 series at lambda0 = 0.98, 5,000 days, 20 seeds. Require (a) the A2 selector to recover each group's lambda0 within one grid step in the later years, and (b) A2 to beat both A0 and A4 on pooled out-of-sample QLIKE. If conditioning cannot win where conditioning is TRUE, a null on real data says nothing about conditioning and no such null is reported.",
+    "negative_control": "simulate all 8 series from a single lambda0 = 0.94. Require A2 to show no significant gain over A0 and the class picks to cluster at 0.94. If the machinery manufactures an edge where there is no class structure, every real-data gain it reports is suspect and none is reported.",
+    "gate": "both controls must pass before any real-data number is written. A failure is reported as a failure, not worked around."
+  },
+  "decision_rule": {
+    "REPORT": "per vehicle and per class: the chosen lambda path, the out-of-sample QLIKE against A0 with its Diebold-Mariano test, the 10 per cent model confidence set, the sizing-loop tracking and outcome metrics, and the gap between A2 and A4 — which is the study's actual answer",
+    "NO_ADOPTION": "nothing in this study amends the policy; that is Anil's decision on a separate case",
+    "HEADLINE_IF_A4_MATCHES_A2": "if the global walk-forward arm captures most of A2's gain, the finding is that the sweep's asset-class split is real as a description and nearly worthless as a rule, because what helps is re-estimating lambda rather than knowing the asset class",
+    "HEADLINE_IF_CRITERIA_DISAGREE": "if A2 wins on forecast loss and loses on tracking RMSE, that disagreement is the finding and it is the same one the parent sweep reported: the 1996 derivation answers a measurement question, the policy row answers a control question, and no single lambda can be optimal for both"
+  },
+  "registered_expectations": {
+    "e1": "A2 beats A0 on out-of-sample QLIKE at h = 1 on the rates and commodities vehicles and is a wash on equities; pooled over all vehicles the gain is statistically significant but small — about 60 per cent confident",
+    "e2": "A4, the global walk-forward arm, captures MOST of A2's pooled gain, so conditioning on class adds little over re-estimating — about even odds, and this is the measurement I most want",
+    "e3": "A2 is WORSE than A0 on TrackRMSE63 on the rates and commodities vehicles and roughly equal on equities, because over this grid the tracking criterion is monotone in lambda (parent sweep, table 4) and the class map moves bonds and gold slower — about 85 per cent confident",
+    "e4": "A3, per-vehicle selection, is worse out of sample than A2, class pooling, because a single vehicle's optimum is the noisier estimate — about 55 per cent confident",
+    "e5": "no arm clears the prior studies' ADOPT bar — about 85 per cent confident",
+    "e6": "A6, the 1996 equity figure of 0.980 applied to equities, is significantly worse than A0 on most equity vehicles, as it was in the parent sweep — about 90 per cent confident",
+    "why_stated": "so the result can disappoint the hypothesis rather than be read back into it"
+  },
+  "registered_limitations": {
+    "l1": "in the vol-target loop the rates class is TLT and its 3x TMF and the commodities class is GLD and its 2x UGL, so those class conclusions rest on one Treasury and one gold exposure. P3 is the answer to this for the forecast test and there is no answer for the control test.",
+    "l2": "the grid is 0.85 to 0.99 with steps of 0.01 then 0.005; a true optimum between grid points is reported as the nearer point, and the parent sweep's MSE and tracking optima were corner solutions at the grid's lower edge, which this study inherits and does not fix",
+    "l3": "annual re-selection is a choice, not a result: a monthly or five-yearly schedule would give different adaptation speed, and only the annual one is registered here",
+    "l4": "QLIKE and MSE rank forecasts robustly only under a conditionally unbiased proxy (Patton, 2011); the squared daily return is such a proxy but a very noisy one, so a small loss difference needs the test, not the ranking"
+  },
+  "outputs": ["selection.csv", "oos_loss.csv", "dm_oos.csv", "mcs_oos.csv", "all_metrics.csv", "sizing_paired.csv", "verification.json", "verdict.json", "RESULTS.md", "READING.md written after the run with the rules frozen before", "run.log"]
+}

@@ -1,0 +1,74 @@
+{
+  "tv_equals_constant_maxabs": 1.734723475976807e-18,
+  "qlike_diff_scale_invariance_maxdev": 6.938893903907228e-18,
+  "year_means_vs_naive_maxdev": 6.245004513516506e-17,
+  "half_life_days": {
+    "0.85": 4.3,
+    "0.88": 5.4,
+    "0.9": 6.6,
+    "0.92": 8.3,
+    "0.93": 9.6,
+    "0.94": 11.2,
+    "0.95": 13.5,
+    "0.955": 15.1,
+    "0.96": 17.0,
+    "0.965": 19.5,
+    "0.97": 22.8,
+    "0.975": 27.4,
+    "0.98": 34.3,
+    "0.985": 45.9,
+    "0.99": 69.0
+  },
+  "positive_control": {
+    "seeds": 20,
+    "median_pick": {
+      "fast": 0.9,
+      "slow": 0.98
+    },
+    "true_lambda": {
+      "fast": 0.9,
+      "slow": 0.98
+    },
+    "pick_within_one_step": {
+      "fast": true,
+      "slow": true
+    },
+    "pooled_qlike": {
+      "A0": -26.704787595068154,
+      "A2": -26.722926970492818,
+      "A4": -26.71404307071801
+    },
+    "A2_beats_A0": true,
+    "A2_beats_A4": true
+  },
+  "negative_control": {
+    "seeds": 20,
+    "median_pick": {
+      "g1": 0.94,
+      "g2": 0.94
+    },
+    "true_lambda": {
+      "g1": 0.94,
+      "g2": 0.94
+    },
+    "pick_within_one_step": {
+      "g1": true,
+      "g2": true
+    },
+    "pooled_qlike": {
+      "A0": -17.401852459099686,
+      "A2": -17.401704349283982,
+      "A4": -17.40179969793147
+    },
+    "A2_beats_A0": false,
+    "A2_beats_A4": false
+  },
+  "gate": {
+    "positive_recovers_both": true,
+    "positive_A2_beats_A0": true,
+    "positive_A2_beats_A4": true,
+    "negative_no_manufactured_edge": true,
+    "negative_picks_near_truth": true,
+    "PASS": true
+  }
+}

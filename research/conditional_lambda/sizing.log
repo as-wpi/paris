@@ -1,0 +1,33 @@
+conditional_lambda from /Users/anilsuri/Documents/Work/Python Packages/paris/research/conditional_lambda.py
+reusing /Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py and /Users/anilsuri/Documents/Work/Python Packages/paris/research/sizing_estimator.py
+  P1_1x SPY: 1999-01-27 .. 2026-11-27
+  P1_1x QQQ: 2005-03-16 .. 2026-11-27
+  P1_1x XLK: 2004-12-30 .. 2026-11-27
+  P1_1x IWM: 2006-06-06 .. 2026-11-27
+  P1_1x EFA: 2007-08-28 .. 2026-11-27
+  P1_1x EEM: 2009-04-17 .. 2026-11-27
+  P1_1x TLT: 2008-08-01 .. 2026-11-27
+  P1_1x GLD: 2010-11-22 .. 2026-11-27
+  P2_3x UPRO: 2009-09-22 .. 2026-11-27
+  P2_3x TQQQ: 2010-05-11 .. 2026-11-27
+  P2_3x TECL: 2009-03-18 .. 2026-11-27
+  P2_3x TNA: 2009-02-04 .. 2026-11-27
+  P2_3x EDC: 2009-04-17 .. 2026-11-27
+  P2_3x TMF: 2009-07-14 .. 2026-11-27
+  P2_3x UGL: 2010-11-22 .. 2026-11-27
+  P1_1x SPY: 1999-01-27 .. 2026-11-27
+  P1_1x QQQ: 2005-03-16 .. 2026-11-27
+  P1_1x XLK: 2004-12-30 .. 2026-11-27
+  P1_1x IWM: 2006-06-06 .. 2026-11-27
+  P1_1x EFA: 2007-08-28 .. 2026-11-27
+  P1_1x EEM: 2009-04-17 .. 2026-11-27
+  P1_1x TLT: 2008-08-01 .. 2026-11-27
+  P1_1x GLD: 2010-11-22 .. 2026-11-27
+  P2_3x UPRO: 2009-09-22 .. 2026-11-27
+  P2_3x TQQQ: 2010-05-11 .. 2026-11-27
+  P2_3x TECL: 2009-03-18 .. 2026-11-27
+  P2_3x TNA: 2009-02-04 .. 2026-11-27
+  P2_3x EDC: 2009-04-17 .. 2026-11-27
+  P2_3x TMF: 2009-07-14 .. 2026-11-27
+  P2_3x UGL: 2010-11-22 .. 2026-11-27
+wrote sizing_paired.csv (12 rows) from all_metrics.csv (240 rows)

@@ -1,0 +1,38 @@
+{
+  "study": "Conditioning the EWMA decay factor on asset class: a walk-forward test against the flat lambda = 0.94",
+  "prereg_sha256": "b4ee25d7db8c99377958a1ffebabd894f617a70c9c6189c8f2cfb0e3f10e6360",
+  "registered_as": "DIAGNOSTIC, Anil's standing rule (2026-11-28). No arm can amend templates/volatility-estimator-policy.md from this study.",
+  "run": {
+    "date": "2026-11-28",
+    "interpreter": "~/.venvs/rtl-workspace/bin/python 3.13.5, pandas 3.0.3 (the project's research interpreter per CLAUDE.md)",
+    "reproduced_under": "miniconda base 3.13.5 / pandas 2.3.3 — every count, median and paired statistic identical",
+    "vehicles": {"forecast_test": 27, "vol_target_loop": 15},
+    "sample_end": "2026-11-27"
+  },
+  "verification": {
+    "gate": "PASS before any real-data number was computed",
+    "positive_control": "two groups at lambda0 0.90 and 0.98: the selector recovered both exactly; the class arm beat both the flat arm and the global arm",
+    "negative_control": "no class structure: every class picked 0.94 and the class arm's pooled loss was 1.5e-4 WORSE than flat — the measured cost of selecting where there is nothing to select",
+    "analytic": "time-varying recursion reduces to the constant one (1.7e-18); QLIKE differentials scale-invariant (6.9e-18); cumulative year-end means equal the naive per-year averages (6.2e-17)"
+  },
+  "headline": "The asset-class split is real as a description of full-sample optima and worthless as a rule. The in-sample class map (A1, perfect hindsight) is better than flat 0.94 on 20 of 27 vehicles and significantly better on 1. Walk-forward selection (A2) is better on 9 of 27, significantly worse on 3. Re-estimating a single lambda yearly without conditioning (A4) is better on 3 of 27, significantly worse on 8. Flat 0.94 is inside the 10 per cent model confidence set on 26 of 27 vehicles, excluded only on HYG.",
+  "corrects_a_reported_number": "The parent sweep's class-level generalisation — 'equities 0.92-0.94, bonds and gold 0.955-0.975' — does not survive breadth. Those were per-vehicle optima over ONE Treasury exposure (TLT and its 3x TMF) and ONE gold exposure (GLD and its 2x UGL) and stand as such; with six rates vehicles and five commodity vehicles both classes optimise at 0.95, two grid steps from the incumbent. Credit (LQD, HYG) optimises at 0.92 — FASTER than equity, the opposite of the persistence intuition.",
+  "registered_expectations_vs_outcome": {
+    "e1_A2_beats_on_rates_and_commodities": "WRONG. Rates 0 of 6 better, two significantly worse. Commodities 4 of 5 better, none significant.",
+    "e2_A4_captures_most_of_A2_gain": "WRONG and malformed: there is no gain to capture. A4 is worse than A0 on 24 of 27 and worse than A2 on 18 of 27 — adaptation costs accuracy and conditioning pays back about half of what it costs.",
+    "e3_A2_worse_on_tracking": "WRONG. A2 is slightly better (6 of 8, 5 of 7) with intervals crossing zero. The class map moves EQUITY faster, and equities dominate both panels.",
+    "e4_per_vehicle_worse_than_class": "RIGHT. A3 better on 4 of 27 against A2's 9.",
+    "e5_no_arm_clears_the_prior_bar": "WRONG. A1, A2 and A2loo all clear it — which is a finding about the bar, not about them.",
+    "e6_RM1996_equity_0.98_significantly_worse": "RIGHT, on 13 of 14 equity vehicles, median +523e-4."
+  },
+  "finding_about_the_method": "The three prior head-to-heads' ADOPT bar counts vehicles won without requiring the paired interval to exclude zero. Two studies in two days have now cleared it on differences indistinguishable from noise (decay_sweep's lambda = 0.93, and this study's A2). It does not overturn those studies, whose winners won on every vehicle with intervals excluding zero, but a fourth head-to-head should require significance, not a win count.",
+  "boundary_caveats": [
+    "the vol-target loop still rests on one Treasury and one gold exposure; the breadth panel fixes this only for the forecast test",
+    "annual re-selection is a registered choice, not a result; a different schedule or a continuous state mapping is untested",
+    "the grid is coarse below 0.95 and the parent sweep's tracking optimum was a corner solution at 0.85, inherited here",
+    "QLIKE's proxy is conditionally unbiased but very noisy, so the significance tests and not the win counts carry the reading",
+    "class assignment is a human judgment a conditional policy would need for every new vehicle; no arm measures that cost"
+  ],
+  "follow_up_if_any": "The criteria disagree in sign again — forecast loss prefers a different lambda from the control loop, as in the parent sweep. Whether a vol-target loop should be driven by a forecast at all has never had its own study. That, not the choice of lambda, is where the remaining question is.",
+  "policy_effect": "none. The EWMA lambda = 0.94 row stands, now with a fourth comparable study behind it and a corrected class-level reading of the third."
+}

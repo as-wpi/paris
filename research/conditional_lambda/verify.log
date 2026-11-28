@@ -1,0 +1,13 @@
+conditional_lambda from /Users/anilsuri/Documents/Work/Python Packages/paris/research/conditional_lambda.py
+reusing /Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py and /Users/anilsuri/Documents/Work/Python Packages/paris/research/sizing_estimator.py
+  positive control (lambda0 0.90 x6 vs 0.98 x2) ...
+  negative control (all lambda0 0.94) ...
+{
+  "positive_recovers_both": true,
+  "positive_A2_beats_A0": true,
+  "positive_A2_beats_A4": true,
+  "negative_no_manufactured_edge": true,
+  "negative_picks_near_truth": true,
+  "PASS": true
+}
+EXIT=0

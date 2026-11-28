@@ -1,0 +1,60 @@
+conditional_lambda from /Users/anilsuri/Documents/Work/Python Packages/paris/research/conditional_lambda.py
+reusing /Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py and /Users/anilsuri/Documents/Work/Python Packages/paris/research/sizing_estimator.py
+  SPY: 1996-01-01 .. done
+  QQQ: 2002-01-01 .. done
+  XLK: 2002-01-01 .. done
+  IWM: 2003-01-01 .. done
+  EFA: 2004-01-01 .. done
+  EEM: 2006-01-01 .. done
+  TLT: 2005-01-01 .. done
+  GLD: 2008-01-01 .. done
+  UPRO: 2012-01-01 .. done
+  TQQQ: 2013-01-01 .. done
+  TECL: 2012-01-01 .. done
+  TNA: 2012-01-01 .. done
+  EDC: 2012-01-01 .. done
+  TMF: 2012-01-01 .. done
+  UGL: 2012-01-01 .. done
+  IEF: 2005-01-01 .. done
+  SHY: 2005-01-01 .. done
+  AGG: 2006-01-01 .. done
+  TIP: 2007-01-01 .. done
+  LQD: 2005-01-01 .. done
+  HYG: 2010-01-01 .. done
+  SLV: 2009-01-01 .. done
+  DBC: 2009-01-01 .. done
+  USO: 2009-01-01 .. done
+  XLU: 2002-01-01 .. done
+  XLE: 2002-01-01 .. done
+  XLF: 2002-01-01 .. done
+wrote oos_loss.csv (567), dm_oos.csv (486), mcs_oos.csv (27)
+conditional_lambda from /Users/anilsuri/Documents/Work/Python Packages/paris/research/conditional_lambda.py
+reusing /Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py and /Users/anilsuri/Documents/Work/Python Packages/paris/research/sizing_estimator.py
+  SPY: 1996-01-01 .. done
+  QQQ: 2002-01-01 .. done
+  XLK: 2002-01-01 .. done
+  IWM: 2003-01-01 .. done
+  EFA: 2004-01-01 .. done
+  EEM: 2006-01-01 .. done
+  TLT: 2005-01-01 .. done
+  GLD: 2008-01-01 .. done
+  UPRO: 2012-01-01 .. done
+  TQQQ: 2013-01-01 .. done
+  TECL: 2012-01-01 .. done
+  TNA: 2012-01-01 .. done
+  EDC: 2012-01-01 .. done
+  TMF: 2012-01-01 .. done
+  UGL: 2012-01-01 .. done
+  IEF: 2005-01-01 .. done
+  SHY: 2005-01-01 .. done
+  AGG: 2006-01-01 .. done
+  TIP: 2007-01-01 .. done
+  LQD: 2005-01-01 .. done
+  HYG: 2010-01-01 .. done
+  SLV: 2009-01-01 .. done
+  DBC: 2009-01-01 .. done
+  USO: 2009-01-01 .. done
+  XLU: 2002-01-01 .. done
+  XLE: 2002-01-01 .. done
+  XLF: 2002-01-01 .. done
+wrote oos_loss.csv (567), dm_oos.csv (486), mcs_oos.csv (27)

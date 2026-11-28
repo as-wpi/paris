@@ -1,0 +1,28 @@
+vehicle,class,n_arms_distinct,n_included,argmin,included,collapsed
+SPY,equity,7,6,A1,A0 A1 A2 A2loo A3 A4,
+QQQ,equity,7,6,A1,A0 A1 A2 A2loo A3 A4,
+XLK,equity,7,6,A1,A0 A1 A2 A2loo A3 A4,
+IWM,equity,7,6,A0,A0 A1 A2 A2loo A3 A4,
+EFA,equity,6,6,A1,A0 A1 A2 A2loo A3 A4,A2loo=A2
+EEM,equity,6,6,A1,A0 A1 A2 A2loo A3 A4,A2loo=A2
+TLT,rates,6,7,A1,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+GLD,commodities,6,7,A2loo,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+UPRO,equity,7,6,A1,A0 A1 A2 A2loo A3 A4,
+TQQQ,equity,6,6,A1,A0 A1 A2 A2loo A3 A4,A2loo=A2
+TECL,equity,6,6,A1,A0 A1 A2 A2loo A3 A4,A2loo=A2
+TNA,equity,6,6,A1,A0 A1 A2 A2loo A3 A4,A2loo=A2
+EDC,equity,6,6,A1,A0 A1 A2 A2loo A3 A4,A2loo=A2
+TMF,rates,6,7,A1,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+UGL,commodities,5,7,A2,A0 A1 A2 A2loo A3 A4 A6,A2loo=A2 A6=A0
+IEF,rates,6,7,A1,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+SHY,rates,6,7,A4,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+AGG,rates,6,5,A0,A0 A1 A3 A4 A6,A6=A0
+TIP,rates,6,3,A0,A0 A1 A6,A6=A0
+LQD,credit,6,7,A0,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+HYG,credit,6,2,A1,A1 A3,A6=A0
+SLV,commodities,6,7,A1,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+DBC,commodities,6,7,A1,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+USO,commodities,6,7,A0,A0 A1 A2 A2loo A3 A4 A6,A6=A0
+XLU,equity,7,6,A1,A0 A1 A2 A2loo A3 A4,
+XLE,equity,6,6,A0,A0 A1 A2 A2loo A3 A4,A2loo=A2
+XLF,equity,7,6,A1,A0 A1 A2 A2loo A3 A4,

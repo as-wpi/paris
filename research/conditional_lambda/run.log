@@ -1,0 +1,4 @@
+interpreter: /Users/anilsuri/.venvs/rtl-workspace/bin/python 3.13.5 pandas 3.0.3
+conditional_lambda from /Users/anilsuri/Documents/Work/Python Packages/paris/research/conditional_lambda.py
+reusing /Users/anilsuri/Documents/Work/Python Packages/paris/research/decay_sweep.py and /Users/anilsuri/Documents/Work/Python Packages/paris/research/sizing_estimator.py
+wrote selection.csv (547 vehicle-years), oos_windows.csv (27 vehicles)
