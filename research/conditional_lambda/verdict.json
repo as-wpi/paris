@@ -6,7 +6,10 @@
     "date": "2026-11-28",
     "interpreter": "~/.venvs/rtl-workspace/bin/python 3.13.5, pandas 3.0.3 (the project's research interpreter per CLAUDE.md)",
     "reproduced_under": "miniconda base 3.13.5 / pandas 2.3.3 — every count, median and paired statistic identical",
-    "vehicles": {"forecast_test": 27, "vol_target_loop": 15},
+    "vehicles": {
+      "forecast_test": 27,
+      "vol_target_loop": 15
+    },
     "sample_end": "2026-11-27"
   },
   "verification": {
@@ -34,5 +37,10 @@
     "class assignment is a human judgment a conditional policy would need for every new vehicle; no arm measures that cost"
   ],
   "follow_up_if_any": "The criteria disagree in sign again — forecast loss prefers a different lambda from the control loop, as in the parent sweep. Whether a vol-target loop should be driven by a forecast at all has never had its own study. That, not the choice of lambda, is where the remaining question is.",
-  "policy_effect": "none. The EWMA lambda = 0.94 row stands, now with a fourth comparable study behind it and a corrected class-level reading of the third."
+  "policy_effect": "none. The EWMA lambda = 0.94 row stands, now with a fourth comparable study behind it and a corrected class-level reading of the third.",
+  "bar_amended_2026-11-28": {
+    "amendment": "Anil amended the ADOPT bar on 2026-11-28: a win count is no longer enough, the paired difference must also be significant in BOTH panels by the exact Wilcoxon signed-rank test at 5 per cent, one-sided, scored on the margins rather than on the percentile interval (too coarse at 7 or 8 vehicles to decide a bar). Rule: templates/quant-screener/BACKTEST_DISCIPLINE.md section 13 item 16. Re-score: research/prior_bar_rescore/RESCORE.md.",
+    "effect_on_this_study": "A1, A2 and A2loo cleared the OLD bar and do not clear the amended one (Wilcoxon p 0.0273/0.0547, 0.3711/0.1875, 0.3711/0.1875). Registered expectation e5 - 'no arm clears the prior ADOPT bar' - was scored WRONG against the old bar and stays scored wrong; under the amended bar it would have held.",
+    "measurement_behind_it": "the recorded percentile interval is not a usable test at this n: over 500 seeds x 1,000 draws, A1's P1 interval excludes zero on 17.6 per cent of seeds, A2's and A2loo's on none, lambda 0.93's on all of them. A sign test is too weak (6 of 8 gives p = 0.14 whatever the margins, which would also reject the arm that won on every vehicle)."
+  }
 }

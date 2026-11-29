@@ -88,9 +88,24 @@ That is a finding about the bar. It counts vehicles won without asking whether t
 separable from noise, so an arm can clear it on a median difference of two hundredths of a
 percentage point. It does not overturn the three earlier studies — EWMA beat its rivals there on
 *every* vehicle, by margins whose intervals excluded zero — but it does mean "would have cleared
-the ADOPT bar" is a weak sentence, and this is the second study in two days to clear it without
-a significant gain (the parent sweep's λ = 0.93 was the first). If a fourth head-to-head is ever
-run, the bar should require the paired interval to exclude zero.
+the ADOPT bar" is a weak sentence. The bar should require the paired interval to exclude zero.
+
+**Anil amended it the same day**, and the amendment was then scored against the whole record
+(`research/prior_bar_rescore.py`, table in `research/prior_bar_rescore/RESCORE.md`). The bar now
+also requires the paired difference to be significant in both panels, by the exact Wilcoxon
+signed-rank test at 5 per cent, one-sided — not by the recorded percentile interval, which at
+n = 7 or 8 vehicles is too coarse to decide anything: over 500 seeds × 1,000 draws, A1's P1
+interval excluded zero on 17.6 per cent of seeds, A2's and A2loo's on none, and λ = 0.93's on all
+500. The rule and the measurement are in `templates/quant-screener/BACKTEST_DISCIPLINE.md` §13
+item 16. Of the 22 arms with recorded paired intervals, exactly one clears the amended bar: the
+parent sweep's λ = 0.93, 8 of 8 and 7 of 7 with p = 0.004 and 0.008. A1, A2 and A2loo do not
+(p = 0.027 to 0.37).
+
+One sentence above needed correcting as a result. I told Anil that the parent sweep's λ = 0.93 was
+the first of two arms in two days to clear the bar without a significant gain. It is not: λ = 0.93's
+tracking win is significant on both panels and survives the amended bar. What was true of it is
+that it does not beat 0.94 significantly on *forecast loss* under QLIKE — a different criterion.
+This study's arms are the only ones that cleared the old bar on noise.
 
 ## The registered expectations, scored
 

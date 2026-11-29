@@ -1,5 +1,5 @@
 {
-  "study": "decay_sweep \u2014 the EWMA decay factor itself",
+  "study": "decay_sweep — the EWMA decay factor itself",
   "prereg_sha256": "f51ec02d3a5cd17b59234034e43dc8647f860e0f67e99c5a3b0368f8b4fbdaa7",
   "registered_as": "DIAGNOSTIC; nothing here amends the volatility-estimator policy",
   "run": {
@@ -33,9 +33,17 @@
     "would_clear_bar_prob_1_in_4": "one arm did clear it, which is inside what was registered"
   },
   "boundary_caveats": {
-    "mse": "the MSE optimum is a corner solution at the grid's lower edge (0.85) on 9 of 15 vehicles and below 0.91 on 13 of 15; reported, not interpreted \u2014 this is the extreme-observation sensitivity that makes QLIKE the ranking loss here",
+    "mse": "the MSE optimum is a corner solution at the grid's lower edge (0.85) on 9 of 15 vehicles and below 0.91 on 13 of 15; reported, not interpreted — this is the extreme-observation sensitivity that makes QLIKE the ranking loss here",
     "tracking": "tracking RMSE falls monotonically to the grid edge too, so the UNCONSTRAINED tracking optimum is bounded at or below 0.85 rather than located; the turnover condition is what makes 0.93 the practically relevant arm"
   },
   "follow_up_if_any": "an asset-class-conditional lambda (about 0.94 for equities, about 0.965 for rates and metals) is the change this study would support, and it would need its own pre-registered case; a single global move to 0.93 is not supported by the tests",
-  "policy_effect": "none. The EWMA lambda = 0.94 row stands."
+  "policy_effect": "none. The EWMA lambda = 0.94 row stands.",
+  "bar_amended_2026-11-28": {
+    "amendment": "Anil amended the ADOPT bar on 2026-11-28: a win count is no longer enough, the paired difference must also be significant in BOTH panels by the exact Wilcoxon signed-rank test at 5 per cent, one-sided, scored on the margins rather than on the percentile interval (too coarse at 7 or 8 vehicles to decide a bar). Rule: templates/quant-screener/BACKTEST_DISCIPLINE.md section 13 item 16. Re-score: research/prior_bar_rescore/RESCORE.md.",
+    "effect_on_this_study": "none. lambda 0.93 clears the amended bar as well: 8 of 8 and 7 of 7, Wilcoxon p = 0.0039 and 0.0078, and its percentile interval excludes zero on all 500 seeds probed. It is the only arm of the 22 with recorded paired intervals that clears the amended bar."
+  },
+  "superseded_2026-11-28": {
+    "robust_finding": "the class-level reading is narrowed by research/conditional_lambda/: the 'bonds and gold want 0.955 to 0.975' half rested on ONE Treasury exposure (TLT and its 3x TMF) and ONE gold exposure (GLD and its 2x UGL). With six rates and five commodity vehicles both classes optimise at 0.95, and credit (LQD, HYG) at 0.92 - faster than equity. The per-vehicle optima stand.",
+    "follow_up_if_any": "run and failed the same day: conditioning on asset class is better than flat 0.94 on 9 of 27 vehicles walk-forward and significantly worse on 3; no arm clears the amended bar. See research/conditional_lambda/READING.md."
+  }
 }

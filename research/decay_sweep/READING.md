@@ -32,6 +32,15 @@ But its forecast-loss edge is insignificant on every vehicle where it wins, and 
 for an edge the data cannot distinguish from zero on the vehicles it helps: that is not a case for
 moving a policy, and this study could not move one anyway.
 
+*Added 2026-11-28, after the asset-class study:* Anil amended the adoption bar to require the paired
+difference to be significant in both panels, scored by the exact Wilcoxon signed-rank test rather
+than by the percentile interval, which over 7 or 8 vehicles is too coarse to decide a bar
+(`templates/quant-screener/BACKTEST_DISCIPLINE.md` §13 item 16). λ=0.93 clears the amended bar too —
+p = 0.004 and 0.008, and its interval excludes zero on all 500 seeds probed. It is the only arm in
+the 22 with recorded paired intervals that does (`research/prior_bar_rescore/RESCORE.md`). The
+sentence above stands unchanged: a tracking win that survives a tighter bar is still an insignificant
+forecast-loss edge bought with a fifth more trading, and the study is diagnostic either way.
+
 ## What the two halves say
 
 **Forecast loss.** The QLIKE optimum at one day is 0.92 to 0.93 for every equity vehicle, 0.94 for
