@@ -181,6 +181,35 @@ _abs(
     gaussian_ddof1={"method": "gaussian", "ddof": 1},
 )
 _abs("volatility", per_period={"annualize": False}, ddof0={"ddof": 0})
+_add(
+    "gpd_fit",
+    {"daily": ((DAILY,), {}), "daily_t90": ((DAILY,), {"threshold": 0.90})},
+)
+_add(
+    "gpd_var",
+    {
+        "daily": ((DAILY,), {}),
+        "daily_c999": ((DAILY,), {"confidence": 0.999}),
+        "daily_t90": ((DAILY,), {"threshold": 0.90}),
+        "daily_min_exceedances": ((DAILY,), {"min_exceedances": 100}),
+    },
+)
+_add(
+    "gpd_cvar",
+    {
+        "daily": ((DAILY,), {}),
+        "daily_c999": ((DAILY,), {"confidence": 0.999}),
+        "daily_t90": ((DAILY,), {"threshold": 0.90}),
+    },
+)
+_add(
+    "var_backtest",
+    {
+        "daily": ((DAILY,), {}),
+        "daily_c95": ((DAILY,), {"confidence": 0.95}),
+        "daily_w500": ((DAILY,), {"window": 500}),
+    },
+)
 _add("volatility", {"daily": ((DAILY,), {})})
 
 # ----------------------------------------------------------------------------- drawdown

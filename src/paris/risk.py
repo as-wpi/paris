@@ -37,6 +37,9 @@ __all__ = [
     "downside_deviation",
     "downside_frequency",
     "gain_deviation",
+    "gpd_cvar",
+    "gpd_fit",
+    "gpd_var",
     "kurtosis",
     "loss_deviation",
     "mean_absolute_deviation",
@@ -49,6 +52,7 @@ __all__ = [
     "upside_frequency",
     "upside_risk",
     "var",
+    "var_backtest",
     "volatility",
 ]
 
@@ -243,3 +247,219 @@ def downside_frequency(returns: Any, mar: float = 0.0) -> Any:
     """Share of periods with return < MAR."""
     p = prepare(returns, periods_per_year=1)
     return result(p, lambda s: float((s < mar).mean()))
+
+
+# --------------------------------------------------------------------------- extreme-value tail
+# Peaks over threshold (Balkema & de Haan 1974, Pickands 1975): losses above a high threshold u
+# follow a generalised Pareto distribution GPD(shape xi, scale beta). The fit is the maximum
+# likelihood estimate by Grimshaw's (1993) reduction to one parameter, theta = xi / beta: for a
+# fixed theta the likelihood is maximised by xi(theta) = mean(log(1 + theta * y)), so the search is
+# one-dimensional (a dense grid, then golden-section refinement). Tail formulas: McNeil & Frey
+# (2000), McNeil, Frey & Embrechts (2015, ch. 5). Pure numpy, deterministic.
+_GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
+_GPD_MIN_SHAPE = -0.5  # Smith (1985): below -0.5 the MLE is irregular; the search stays above it
+
+
+def _gpd_profile(y: np.ndarray, theta: float) -> float:
+    """Profile log-likelihood of the GPD at ``theta = xi / beta`` (exponential limit at 0)."""
+    n = len(y)
+    if theta == 0.0:
+        return float(-n * math.log(y.mean()) - n)
+    arg = 1.0 + theta * y
+    if np.any(arg <= 0.0):
+        return float("-inf")
+    xi = float(np.mean(np.log(arg)))
+    if xi < _GPD_MIN_SHAPE or xi == 0.0:
+        return float("-inf") if xi < _GPD_MIN_SHAPE else float(-n * math.log(y.mean()) - n)
+    return float(-n * math.log(xi / theta) - n * xi - n)
+
+
+def _gpd_mle(y: np.ndarray) -> tuple[float, float]:
+    """GPD maximum-likelihood ``(shape xi, scale beta)`` for positive excesses ``y``."""
+    ymax, ybar = float(y.max()), float(y.mean())
+    grid = np.concatenate([
+        -np.geomspace(1.0 - 1e-9, 1e-6, 200) / ymax,
+        [0.0],
+        np.geomspace(1e-6, 1e6, 400) / ybar,
+    ])
+    ll = np.array([_gpd_profile(y, float(t)) for t in grid])
+    i = int(np.argmax(ll))
+    lo, hi = float(grid[max(i - 1, 0)]), float(grid[min(i + 1, len(grid) - 1)])
+    a, b = lo + (1 - _GOLDEN) * (hi - lo), lo + _GOLDEN * (hi - lo)
+    fa, fb = _gpd_profile(y, a), _gpd_profile(y, b)
+    for _ in range(200):
+        if hi - lo <= 1e-12 * max(abs(lo), abs(hi), 1e-300):
+            break
+        if fa >= fb:
+            hi, b, fb = b, a, fa
+            a = lo + (1 - _GOLDEN) * (hi - lo)
+            fa = _gpd_profile(y, a)
+        else:
+            lo, a, fa = a, b, fb
+            b = lo + _GOLDEN * (hi - lo)
+            fb = _gpd_profile(y, b)
+    theta = a if fa >= fb else b
+    if _gpd_profile(y, float(grid[i])) > max(fa, fb):
+        theta = float(grid[i])
+    if theta == 0.0:
+        return 0.0, ybar
+    xi = float(np.mean(np.log1p(theta * y)))
+    return (0.0, ybar) if xi == 0.0 else (xi, xi / theta)
+
+
+def _gpd_params(s: pd.Series, threshold: float) -> tuple[float, float, float, int, float]:
+    """``(u, beta, xi, n_u, zeta)``: loss threshold, GPD scale and shape, exceedance count and
+    exceedance probability of the losses ``-s`` above their ``threshold`` quantile."""
+    if not 0.0 < threshold < 1.0:
+        raise ValueError("threshold must lie strictly between 0 and 1")
+    loss = -s.values
+    u = float(np.quantile(loss, threshold))
+    y = loss[loss > u] - u
+    n_u = len(y)
+    if n_u < 2 or np.ptp(y) == 0.0:
+        return u, float("nan"), float("nan"), n_u, n_u / len(loss)
+    xi, beta = _gpd_mle(y)
+    return u, beta, xi, n_u, n_u / len(loss)
+
+
+def _gpd_tail(s: pd.Series, confidence: float, threshold: float, min_exceedances: int,
+              es: bool) -> float:
+    if not threshold < confidence < 1.0:
+        raise ValueError("confidence must lie above threshold and below 1")
+    u, beta, xi, n_u, zeta = _gpd_params(s, threshold)
+    if n_u < min_exceedances or math.isnan(xi):
+        return float("nan")
+    alpha = 1.0 - confidence
+    if xi == 0.0:
+        q = u + beta * math.log(zeta / alpha)
+    else:
+        q = u + beta / xi * ((alpha / zeta) ** (-xi) - 1.0)
+    if not es:
+        return -q
+    if xi >= 1.0:  # the tail mean is infinite
+        return float("nan")
+    return -(q + beta - xi * u) / (1.0 - xi)
+
+
+def gpd_fit(returns: Any, threshold: float = 0.95) -> Any:
+    """Generalised Pareto fit to the loss tail (peaks over threshold).
+
+    Losses are ``-returns``; the threshold ``u`` is their ``threshold`` quantile (linear
+    interpolation) and the excesses ``loss - u`` of the losses strictly above it are fitted by
+    maximum likelihood. Returns, per series, ``threshold`` (``u`` as a positive loss), ``scale``
+    (beta), ``shape`` (xi; > 0 is a heavy, power-law tail), ``exceedances`` and ``exceed_prob``
+    (exceedances / observations): a Series for one series of returns, a DataFrame (one row per
+    column) for several."""
+    p = prepare(returns, periods_per_year=1)
+    keys = ("threshold", "scale", "shape", "exceedances", "exceed_prob")
+    rows = {c: dict(zip(keys, _gpd_params(p.returns[c].dropna(), threshold)))
+            for c in p.returns.columns}
+    out = pd.DataFrame.from_dict(rows, orient="index", columns=list(keys))
+    out["exceedances"] = out["exceedances"].astype(int)
+    return out if p.multi else out.iloc[0]
+
+
+def gpd_var(returns: Any, confidence: float = 0.99, threshold: float = 0.95,
+            min_exceedances: int = 30) -> Any:
+    """Value at Risk from the generalised Pareto loss tail (negative = loss), as ``var``.
+
+    ``VaR = u + beta / xi * (((1 - confidence) / zeta) ** -xi - 1)`` with ``zeta`` the exceedance
+    probability (``u + beta * log(zeta / (1 - confidence))`` when xi = 0). Extrapolates beyond the
+    sample, which is its purpose at 99.9 per cent; ``confidence`` must exceed ``threshold``. NaN
+    when fewer than ``min_exceedances`` losses lie above the threshold."""
+    p = prepare(returns, periods_per_year=1)
+    return result(p, lambda s: _gpd_tail(s, confidence, threshold, min_exceedances, es=False))
+
+
+def gpd_cvar(returns: Any, confidence: float = 0.99, threshold: float = 0.95,
+             min_exceedances: int = 30) -> Any:
+    """Expected Shortfall from the generalised Pareto loss tail (negative = loss), as ``cvar``.
+
+    ``ES = (VaR + beta - xi * u) / (1 - xi)``; NaN when xi >= 1 (infinite tail mean) or when fewer
+    than ``min_exceedances`` losses lie above the threshold."""
+    p = prepare(returns, periods_per_year=1)
+    return result(p, lambda s: _gpd_tail(s, confidence, threshold, min_exceedances, es=True))
+
+
+
+# --------------------------------------------------------------------------- VaR back-test
+def _xlogy(x: float, y: float) -> float:
+    return 0.0 if x == 0 else x * math.log(y)
+
+
+def _chi2_sf(x: float, df: int) -> float:
+    """Chi-square survival function for 1 or 2 degrees of freedom."""
+    if df == 1:
+        return math.erfc(math.sqrt(max(x, 0.0) / 2.0))
+    if df == 2:
+        return math.exp(-max(x, 0.0) / 2.0)
+    raise ValueError("df must be 1 or 2")
+
+
+def _binom_two_sided(k: int, n: int, p: float) -> float:
+    """Exact two-sided binomial p-value (minimum-likelihood rule, as ``scipy.stats.binomtest``)."""
+    if p in (0.0, 1.0):
+        return 1.0 if k == round(n * p) else 0.0
+    lp = [math.lgamma(n + 1) - math.lgamma(j + 1) - math.lgamma(n - j + 1)
+          + j * math.log(p) + (n - j) * math.log1p(-p) for j in range(n + 1)]
+    pmf = np.exp(np.array(lp))
+    return float(min(1.0, pmf[pmf <= pmf[k] * (1 + 1e-7)].sum()))
+
+
+def _backtest(r: np.ndarray, f: np.ndarray, confidence: float) -> dict[str, float]:
+    ok = ~(np.isnan(r) | np.isnan(f))
+    hit = (r[ok] < f[ok]).astype(int)
+    n, x, p = len(hit), int(hit.sum()), 1.0 - confidence
+    out = {"observations": n, "breaches": x, "expected": n * p,
+           "breach_rate": x / n if n else float("nan")}
+    if n == 0:
+        nan = float("nan")
+        return {**out, "kupiec_lr": nan, "kupiec_p": nan, "binom_p": nan, "ind_lr": nan,
+                "ind_p": nan, "cc_lr": nan, "cc_p": nan}
+    ph = x / n
+    lr_uc = -2.0 * (_xlogy(n - x, 1 - p) + _xlogy(x, p) - _xlogy(n - x, 1 - ph) - _xlogy(x, ph))
+    prev, cur = hit[:-1], hit[1:]
+    n00 = int(((prev == 0) & (cur == 0)).sum())
+    n01 = int(((prev == 0) & (cur == 1)).sum())
+    n10 = int(((prev == 1) & (cur == 0)).sum())
+    n11 = int(((prev == 1) & (cur == 1)).sum())
+    p01 = n01 / (n00 + n01) if n00 + n01 else 0.0
+    p11 = n11 / (n10 + n11) if n10 + n11 else 0.0
+    p1 = (n01 + n11) / max(n00 + n01 + n10 + n11, 1)
+    l0 = _xlogy(n00 + n10, 1 - p1) + _xlogy(n01 + n11, p1)
+    l1 = (_xlogy(n00, 1 - p01) + _xlogy(n01, p01) + _xlogy(n10, 1 - p11) + _xlogy(n11, p11))
+    lr_ind = max(-2.0 * (l0 - l1), 0.0)
+    lr_uc = max(lr_uc, 0.0)
+    return {**out, "kupiec_lr": lr_uc, "kupiec_p": _chi2_sf(lr_uc, 1),
+            "binom_p": _binom_two_sided(x, n, p), "ind_lr": lr_ind, "ind_p": _chi2_sf(lr_ind, 1),
+            "cc_lr": lr_uc + lr_ind, "cc_p": _chi2_sf(lr_uc + lr_ind, 2)}
+
+
+def var_backtest(returns: Any, var_forecast: Any = None, confidence: float = 0.99,
+                 window: int = 250) -> Any:
+    """Coverage back-test of a VaR forecast: does the loss exceed it as often as it should?
+
+    A breach is a return below the forecast for that period (both as returns, negative = loss).
+    ``var_forecast`` has the shape of ``returns`` and must be known before each period; omitted,
+    it is the historical VaR (``var``, linear interpolation) of the previous ``window``
+    observations, so the forecast never sees its own period. Returns ``observations``,
+    ``breaches``, ``expected``, ``breach_rate``, Kupiec's (1995) unconditional-coverage likelihood
+    ratio and p-value (``kupiec_lr``, ``kupiec_p``; chi-square, 1 df), the exact two-sided binomial
+    p-value (``binom_p``), Christoffersen's (1998) independence test (``ind_lr``, ``ind_p``) and the
+    conditional-coverage test (``cc_lr``, ``cc_p``; 2 df). A Series for one series, a DataFrame
+    (one row per column) for several."""
+    if not 0.0 < confidence < 1.0:
+        raise ValueError("confidence must lie strictly between 0 and 1")
+    p = prepare(returns, periods_per_year=1)
+    r = p.returns
+    if var_forecast is None:
+        f = r.rolling(window, min_periods=window).quantile(1 - confidence).shift(1)
+    else:
+        f = (var_forecast.to_frame() if isinstance(var_forecast, pd.Series)
+             else pd.DataFrame(var_forecast)).reindex(r.index)
+        f.columns = r.columns
+    rows = {c: _backtest(r[c].to_numpy(float), f[c].to_numpy(float), confidence)
+            for c in r.columns}
+    out = pd.DataFrame.from_dict(rows, orient="index")
+    out[["observations", "breaches"]] = out[["observations", "breaches"]].astype(int)
+    return out if p.multi else out.iloc[0]

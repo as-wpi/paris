@@ -58,6 +58,8 @@ paris.momentum_speed_weights(spx, speeds=paris.dynamic_speeds(spx.loc[:"2017"]))
 paris.momentum_conditional_table(funds, spx, rf=rf)  # by state: next-period mean of own, benchmark, active and excess returns
 
 d = paris.data.load_prices().pct_change().dropna()  # daily returns
+paris.gpd_cvar(d, 0.999), paris.gpd_fit(d)         # 99.9% ES from a generalised Pareto fit to the losses above their 95th pct
+paris.var_backtest(d, confidence=0.99)              # breaches of a rolling 250-day VaR: Kupiec, binomial, Christoffersen
 paris.risk_states(d["SPY"], window=252)             # 1 risk-on / 0 risk-off: rolling jump model on EWMA log-vol, known at T-1
 paris.risk_state_table(d["FCNTX"], basis="benchmark", window=252)   # mean/vol by market risk state, fund and S&P 500
 paris.trend_states(d, window=252)                   # 1 trend-on / 0 trend-off: jump model on the slow/fast momentum signals
