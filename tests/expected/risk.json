@@ -1007,6 +1007,311 @@
    0.1699767869400267
   ]
  },
+ "gpd_fit/daily": {
+  "type": "DataFrame",
+  "index_name": null,
+  "columns_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "columns": [
+   "threshold",
+   "scale",
+   "shape",
+   "exceedances",
+   "exceed_prob"
+  ],
+  "data": [
+   [
+    0.016622069073647102,
+    0.007594473564534074,
+    0.07299856141963534,
+    63,
+    0.050239234449760764
+   ],
+   [
+    0.01960461824691575,
+    0.009364988057725796,
+    -0.06254234249057203,
+    63,
+    0.050239234449760764
+   ]
+  ]
+ },
+ "gpd_fit/daily_t90": {
+  "type": "DataFrame",
+  "index_name": null,
+  "columns_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "columns": [
+   "threshold",
+   "scale",
+   "shape",
+   "exceedances",
+   "exceed_prob"
+  ],
+  "data": [
+   [
+    0.011720481563370638,
+    0.00704728201690727,
+    0.08061017268163082,
+    126,
+    0.10047846889952153
+   ],
+   [
+    0.01338879482990222,
+    0.009534724390245752,
+    -0.05842399890600603,
+    126,
+    0.10047846889952153
+   ]
+  ]
+ },
+ "gpd_var/daily": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   -0.029632654084531168,
+   -0.03398364740866518
+  ]
+ },
+ "gpd_var/daily_c999": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   -0.051056572455636426,
+   -0.05213805517780067
+  ]
+ },
+ "gpd_var/daily_t90": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   -0.029591577057457477,
+   -0.03397040896586338
+  ]
+ },
+ "gpd_var/daily_min_exceedances": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   null,
+   null
+  ]
+ },
+ "gpd_cvar/daily": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   -0.03884971373294051,
+   -0.04195103802706292
+  ]
+ },
+ "gpd_cvar/daily_c999": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   -0.06196070092182172,
+   -0.059036858556889546
+  ]
+ },
+ "gpd_cvar/daily_t90": {
+  "type": "Series",
+  "name": null,
+  "index_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "values": [
+   -0.03882365017648745,
+   -0.04184274008939686
+  ]
+ },
+ "var_backtest/daily": {
+  "type": "DataFrame",
+  "index_name": null,
+  "columns_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "columns": [
+   "observations",
+   "breaches",
+   "expected",
+   "breach_rate",
+   "kupiec_lr",
+   "kupiec_p",
+   "binom_p",
+   "ind_lr",
+   "ind_p",
+   "cc_lr",
+   "cc_p"
+  ],
+  "data": [
+   [
+    1004,
+    20,
+    10.04000000000001,
+    0.0199203187250996,
+    7.746345834846494,
+    0.0053821335052568154,
+    0.003897056918122827,
+    3.5190292236710263,
+    0.06066797254352994,
+    11.26537505851752,
+    0.003578943874345512
+   ],
+   [
+    1004,
+    22,
+    10.04000000000001,
+    0.021912350597609563,
+    10.740966450327392,
+    0.0010478959367716883,
+    0.0007276533719839779,
+    2.8739980690874347,
+    0.09002098654043565,
+    13.614964519414826,
+    0.0011054726922313527
+   ]
+  ]
+ },
+ "var_backtest/daily_c95": {
+  "type": "DataFrame",
+  "index_name": null,
+  "columns_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "columns": [
+   "observations",
+   "breaches",
+   "expected",
+   "breach_rate",
+   "kupiec_lr",
+   "kupiec_p",
+   "binom_p",
+   "ind_lr",
+   "ind_p",
+   "cc_lr",
+   "cc_p"
+  ],
+  "data": [
+   [
+    1004,
+    53,
+    50.200000000000045,
+    0.052788844621513946,
+    0.16157781433906848,
+    0.6877079967214134,
+    0.6637997200371843,
+    5.16889614898713,
+    0.022994823120988998,
+    5.330473963326199,
+    0.06958286171692428
+   ],
+   [
+    1004,
+    54,
+    50.200000000000045,
+    0.053784860557768925,
+    0.2958137334707658,
+    0.5865188148131291,
+    0.5622423567059187,
+    2.901909005749701,
+    0.08847471605628682,
+    3.197722739220467,
+    0.20212653443263442
+   ]
+  ]
+ },
+ "var_backtest/daily_w500": {
+  "type": "DataFrame",
+  "index_name": null,
+  "columns_name": null,
+  "index": [
+   "SPY",
+   "FCNTX"
+  ],
+  "columns": [
+   "observations",
+   "breaches",
+   "expected",
+   "breach_rate",
+   "kupiec_lr",
+   "kupiec_p",
+   "binom_p",
+   "ind_lr",
+   "ind_p",
+   "cc_lr",
+   "cc_p"
+  ],
+  "data": [
+   [
+    754,
+    8,
+    7.540000000000006,
+    0.010610079575596816,
+    0.027793284124470574,
+    0.8675957351512701,
+    0.8532667264526406,
+    3.321702245643692,
+    0.06837100284029139,
+    3.349495529768163,
+    0.18735543114133452
+   ],
+   [
+    754,
+    11,
+    7.540000000000006,
+    0.014588859416445624,
+    1.404870666197695,
+    0.2359097616700724,
+    0.19688779412535212,
+    2.112363501848151,
+    0.14611349573395865,
+    3.517234168045846,
+    0.17228295200403576
+   ]
+  ]
+ },
  "volatility/daily": {
   "type": "Series",
   "name": null,

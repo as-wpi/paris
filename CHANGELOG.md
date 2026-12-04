@@ -16,6 +16,25 @@ under **Changed**.
   entry below did not; its conclusions hold, its counts and means move (trend λ5 Sharpe wins 5 → 4
   of 8, mean 0.508 → 0.504).
 
+## 0.12.0 — 2026-12-04 — Extreme-value tail risk and VaR back-tests (fork: as-wpi/paris)
+
+### Added
+- `gpd_fit`, `gpd_var`, `gpd_cvar`: peaks-over-threshold tail risk. Losses above their
+  `threshold` quantile (default 0.95) are fitted by a generalised Pareto distribution by maximum
+  likelihood (Grimshaw's one-parameter reduction, grid plus golden-section search; pure numpy,
+  deterministic), and VaR / Expected Shortfall come from the fitted tail (McNeil & Frey 2000), so
+  a 99.9 per cent figure no longer rests on the one or two worst days of a five-year sample.
+  Same sign convention as `var` / `cvar` (negative = loss). NaN below `min_exceedances` (default
+  30) or, for ES, when the shape is at least 1. Golden cases `gpd_fit/*`, `gpd_var/*`,
+  `gpd_cvar/*`; scipy cross-checks in `tests/test_gpd_tail.py` (the fit's likelihood is never
+  below `scipy.stats.genpareto.fit`'s).
+- `var_backtest`: breach count, Kupiec (1995) unconditional coverage, the exact two-sided
+  binomial p-value, Christoffersen (1998) independence and conditional coverage, for a supplied
+  VaR forecast or, by default, the rolling historical VaR of the previous `window` (250)
+  observations. Golden cases `var_backtest/*`.
+
+No default or existing result changed: the 49 pre-existing `risk` golden cases are identical.
+
 ## 0.11.0 — 2026-09-03 — Stored fits and resumable inference for the jump models (fork: as-wpi/paris)
 
 ### Added
